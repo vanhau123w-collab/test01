@@ -2,174 +2,53 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Hệ thống quản lý bán hàng</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Quản lý bán hàng</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="wrap">
 
-<aside class="sidebar">
-  <div class="brand">
-    <div class="brand-mark" aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-    </div>
-    <div><b>Cửa hàng của Hậu</b><span>Quản lý bán hàng</span></div>
+  <h1>Quản lý bán hàng</h1>
+  <p class="sub">Thêm sản phẩm, bán hàng và xem lại các đơn đã bán.</p>
+
+  <!-- 3 con số chính -->
+  <div class="stats">
+    <div class="stat"><b id="statRevenue">0₫</b><span>Doanh thu</span></div>
+    <div class="stat"><b id="statOrders">0</b><span>Đơn hàng</span></div>
+    <div class="stat"><b id="statProducts">0</b><span>Sản phẩm</span></div>
   </div>
-  <nav id="nav" aria-label="Điều hướng chính"></nav>
-  <div class="sidebar-foot">Dữ liệu mẫu nạp sẵn để dùng thử. Mọi thao tác chạy ngay trên trang này; hãy xuất CSV ở mục Báo cáo nếu muốn lưu lại.</div>
-</aside>
 
-<main class="main">
+  <div class="cols">
+    <!-- Sản phẩm -->
+    <section class="card">
+      <h2>Sản phẩm</h2>
+      <form class="add" id="addForm">
+        <input id="newName" placeholder="Tên sản phẩm" required aria-label="Tên sản phẩm">
+        <input id="newPrice" type="number" min="0" step="1000" placeholder="Giá (VNĐ)" required aria-label="Giá bán">
+        <input id="newStock" type="number" min="0" step="1" placeholder="Tồn kho" required aria-label="Tồn kho">
+        <button class="btn-green" type="submit">Thêm</button>
+      </form>
+      <div id="productList"></div>
+    </section>
 
-  <!-- TỔNG QUAN -->
-  <section class="view" id="view-dashboard">
-    <div class="page-head">
-      <div><h1>Tổng quan</h1><p class="sub" id="todayLabel"></p></div>
-      <div class="head-actions">
-        <button class="btn btn-primary" data-goto="pos">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          Tạo đơn bán hàng
-        </button>
-      </div>
-    </div>
-    <div class="stats" id="statCards"></div>
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-head"><h2>Doanh thu 7 ngày gần nhất</h2><span class="badge badge-grey" id="weekTotal"></span></div>
-        <div class="chart" id="weekChart" role="img" aria-label="Biểu đồ doanh thu 7 ngày gần nhất"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h2>Sắp hết hàng</h2><button class="btn btn-sm" data-goto="products">Xem kho</button></div>
-        <div id="lowStockList"></div>
-      </div>
-    </div>
-    <div class="grid-2" style="margin-top:16px">
-      <div class="card">
-        <div class="card-head"><h2>Đơn hàng gần đây</h2><button class="btn btn-sm" data-goto="orders">Tất cả đơn</button></div>
-        <div id="recentOrders"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h2>Sản phẩm bán chạy</h2></div>
-        <div id="topProducts"></div>
-      </div>
-    </div>
+    <!-- Giỏ hàng -->
+    <section class="card">
+      <h2>Giỏ hàng</h2>
+      <div id="cartList"></div>
+      <div class="total"><span>Tổng tiền</span><span id="cartTotal">0₫</span></div>
+      <button class="btn-green" id="checkoutBtn" style="width:100%;margin-top:14px;padding:12px">Thanh toán</button>
+    </section>
+  </div>
+
+  <!-- Đơn hàng -->
+  <section class="card">
+    <h2>Đơn hàng đã bán</h2>
+    <div id="orderList"></div>
   </section>
 
-  <!-- BÁN HÀNG -->
-  <section class="view" id="view-pos">
-    <div class="page-head">
-      <div><h1>Bán hàng</h1><p class="sub">Chọn sản phẩm để thêm vào giỏ, rồi thanh toán để tạo đơn.</p></div>
-    </div>
-    <div class="pos-grid">
-      <div>
-        <div class="toolbar">
-          <input class="search" id="posSearch" type="search" placeholder="Tìm sản phẩm theo tên hoặc mã SKU…" aria-label="Tìm sản phẩm">
-        </div>
-        <div class="chips" id="posChips"></div>
-        <div class="product-grid" id="posGrid"></div>
-      </div>
-      <div class="card cart">
-        <div class="card-head"><h2>Giỏ hàng</h2><span class="badge badge-grey" id="cartCount">0 món</span></div>
-        <div id="cartItems"></div>
-        <div class="field" style="margin-top:16px">
-          <label for="cartCustomer">Khách hàng</label>
-          <select id="cartCustomer"></select>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label for="cartDiscount">Giảm giá (%)</label>
-            <input id="cartDiscount" type="number" min="0" max="100" step="1" value="0">
-          </div>
-          <div class="field">
-            <label for="cartPayment">Thanh toán</label>
-            <select id="cartPayment">
-              <option>Tiền mặt</option><option>Chuyển khoản</option><option>Thẻ</option><option>Ví điện tử</option>
-            </select>
-          </div>
-        </div>
-        <div class="totals" id="cartTotals"></div>
-        <button class="btn btn-primary" id="checkoutBtn" style="width:100%;margin-top:16px;padding:13px">Thanh toán &amp; tạo đơn</button>
-        <button class="btn" id="clearCartBtn" style="width:100%;margin-top:9px">Xóa giỏ hàng</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- SẢN PHẨM -->
-  <section class="view" id="view-products">
-    <div class="page-head">
-      <div><h1>Sản phẩm</h1><p class="sub" id="productSummary"></p></div>
-      <div class="head-actions"><button class="btn btn-primary" id="addProductBtn">+ Thêm sản phẩm</button></div>
-    </div>
-    <div class="toolbar">
-      <input class="search" id="productSearch" type="search" placeholder="Tìm theo tên hoặc mã SKU…" aria-label="Tìm sản phẩm">
-      <select id="productCategory" aria-label="Lọc theo danh mục"></select>
-      <select id="productStock" aria-label="Lọc theo tồn kho">
-        <option value="">Mọi tồn kho</option><option value="in">Còn hàng</option>
-        <option value="low">Sắp hết (≤ 10)</option><option value="out">Hết hàng</option>
-      </select>
-    </div>
-    <div class="table-wrap"><div id="productTable"></div></div>
-  </section>
-
-  <!-- ĐƠN HÀNG -->
-  <section class="view" id="view-orders">
-    <div class="page-head">
-      <div><h1>Đơn hàng</h1><p class="sub" id="orderSummary"></p></div>
-      <div class="head-actions"><button class="btn btn-primary" data-goto="pos">+ Tạo đơn mới</button></div>
-    </div>
-    <div class="toolbar">
-      <input class="search" id="orderSearch" type="search" placeholder="Tìm theo mã đơn hoặc tên khách…" aria-label="Tìm đơn hàng">
-      <select id="orderStatus" aria-label="Lọc theo trạng thái">
-        <option value="">Mọi trạng thái</option>
-        <option>Chờ xử lý</option><option>Đang giao</option><option>Hoàn thành</option><option>Đã hủy</option>
-      </select>
-    </div>
-    <div class="table-wrap"><div id="orderTable"></div></div>
-  </section>
-
-  <!-- KHÁCH HÀNG -->
-  <section class="view" id="view-customers">
-    <div class="page-head">
-      <div><h1>Khách hàng</h1><p class="sub" id="customerSummary"></p></div>
-      <div class="head-actions"><button class="btn btn-primary" id="addCustomerBtn">+ Thêm khách hàng</button></div>
-    </div>
-    <div class="toolbar">
-      <input class="search" id="customerSearch" type="search" placeholder="Tìm theo tên, số điện thoại hoặc email…" aria-label="Tìm khách hàng">
-    </div>
-    <div class="table-wrap"><div id="customerTable"></div></div>
-  </section>
-
-  <!-- BÁO CÁO -->
-  <section class="view" id="view-reports">
-    <div class="page-head">
-      <div><h1>Báo cáo</h1><p class="sub">Doanh thu tính trên các đơn không bị hủy.</p></div>
-      <div class="head-actions">
-        <button class="btn" id="exportOrdersBtn">Xuất đơn hàng (CSV)</button>
-        <button class="btn" id="exportProductsBtn">Xuất sản phẩm (CSV)</button>
-      </div>
-    </div>
-    <div class="stats" id="reportStats"></div>
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-head"><h2>Doanh thu theo danh mục</h2></div>
-        <div id="categoryReport"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h2>Khách mua nhiều nhất</h2></div>
-        <div id="customerReport"></div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<!-- Modal dùng chung -->
-<div class="overlay" id="overlay" role="dialog" aria-modal="true">
-  <div class="modal" id="modalBox"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
