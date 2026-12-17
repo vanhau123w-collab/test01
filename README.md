@@ -10,4 +10,4 @@
 - Báo cáo doanh thu/lợi nhuận và xuất CSV
 
 ## Chạy ứng dụng
-Mở trực tiếp file `index.html` bằng trình duyệt.
+Mở trực tiếp file `index.html` bằng trình duyệt. Giữ `index.html`, `styles.css` và `app.js` trong cùng thư mục.
